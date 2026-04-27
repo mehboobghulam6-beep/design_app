@@ -1,8 +1,7 @@
-// ignore: file_names
 import 'package:designapp/screens/showImages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:designapp/services/api_service.dart';
+import 'package:designapp/services/supabase_Service.dart';
 
 class Customgridview extends StatefulWidget {
   const Customgridview({super.key});
@@ -17,7 +16,7 @@ class _CustomgridviewState extends State<Customgridview> {
   @override
   void initState() {
     super.initState();
-    products = ApiService.fetchProducts();
+    products = SupabaseService.fetchProducts();
   }
 
   @override
@@ -54,17 +53,31 @@ class _CustomgridviewState extends State<Customgridview> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(10),
                           child: Image.network(
-                            product['src']['original'],
+                            product['image'],
                             height: 250,
                             width: double.infinity,
                             fit: BoxFit.cover,
                           ),
                         ),
                         Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: Text(
-                            product['alt'] ?? "No Title",
-                            maxLines: 4,
+                          padding: const EdgeInsets.all(8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(product['title'], style: TextStyle(fontSize: 18)),
+                              Row(
+                                children: [
+                                  Text(
+                                    "Rs. ${product['price']}",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  Spacer(),
+                                  Icon(Icons.shopping_cart_outlined),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -86,17 +99,31 @@ class _CustomgridviewState extends State<Customgridview> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(10),
                           child: Image.network(
-                            product['src']['original'],
+                            product['image'],
                             height: 200,
                             width: double.infinity,
                             fit: BoxFit.cover,
                           ),
                         ),
                         Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Text(
-                            product['alt'] ?? "No Title",
-                            maxLines: 4,
+                          padding: const EdgeInsets.all(8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(product['title'], style: TextStyle(fontSize: 18)),
+                              Row(
+                                children: [
+                                  Text(
+                                    "Rs. ${product['price']}",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  Spacer(),
+                                  Icon(Icons.shopping_cart_outlined),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
                       ],

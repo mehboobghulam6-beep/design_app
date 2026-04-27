@@ -1,9 +1,8 @@
-// ignore_for_file: file_names
-
 import 'package:flutter/material.dart';
 import 'package:designapp/screens/cartscreen.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:designapp/screens/homescreen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class Showimages extends StatefulWidget {
   const Showimages({super.key});
@@ -13,16 +12,31 @@ class Showimages extends StatefulWidget {
 }
 
 class _ShowimagesState extends State<Showimages> {
-  List<String> images = [
-    "assets/images/frame1.png",
-    "assets/images/frame2.png",
-    "assets/images/frame3.png",
-    "assets/images/frame4.png",
-    "assets/images/frame5.png",
-  ];
+  List<String> images = [];
+
+  @override
+  void initState() {
+    super.initState();
+    loadImages();
+  }
+
+  Future<void> loadImages() async {
+    try {
+      final data = await Supabase.instance.client
+          .from('products')
+          .select().lte('id', 5);
+
+      setState(() {
+        images = data.map<String>((item) => item['image'] as String).toList();
+      });
+    } catch (e) {
+      // ignore: avoid_print
+      print("Error: $e");
+    }
+  }
 
   int currentIndex = 0;
-  int quantity = 0;
+  int quantity = 1;
 
   PageController controller = PageController();
 
@@ -34,18 +48,26 @@ class _ShowimagesState extends State<Showimages> {
           Expanded(
             child: Stack(
               children: [
-                PageView.builder(
-                  controller: controller,
-                  itemCount: images.length,
-                  onPageChanged: (index) {
-                    setState(() {
-                      currentIndex = index;
-                    });
-                  },
-                  itemBuilder: (context, index) {
-                    return Image.asset(images[index], fit: BoxFit.cover);
-                  },
-                ),
+                images.isEmpty
+                    ? Center(child: CircularProgressIndicator())
+                    : PageView.builder(
+                        controller: controller,
+                        itemCount: images.length,
+                        onPageChanged: (index) {
+                          setState(() {
+                            currentIndex = index;
+                          });
+                        },
+                        itemBuilder: (context, index) {
+                          return Image.network(
+                            images[index],
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Icon(Icons.error);
+                            },
+                          );
+                        },
+                      ),
                 Positioned(
                   top: 50,
                   left: 20,
@@ -118,7 +140,7 @@ class _ShowimagesState extends State<Showimages> {
                 GestureDetector(
                   onTap: () {
                     setState(() {
-                      if (quantity > 0) quantity--;
+                      if (quantity > 1) quantity--;
                     });
                   },
                   child: Container(
